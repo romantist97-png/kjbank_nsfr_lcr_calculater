@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>광주은행 NSFR·LCR 간편 계산기 (2026.3Q 기준)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #111827;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: #6b7280;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .btn-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .btn-row-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .seg-btn {
+      padding: 12px 8px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      color: #374151;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      border-color: #2563eb;
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 0 12px;
+      background: #fff;
+    }
+
+    .input-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: 12px 4px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .unit {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #6b7280;
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      padding: 6px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      background: #f9fafb;
+      color: #374151;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .run-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .run-btn:hover {
+      background: #1e40af;
+    }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .summary-line {
+      font-size: 0.92rem;
+      color: #475569;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .metric {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .metric:last-child {
+      margin-bottom: 0;
+    }
+
+    .metric-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .metric-detail {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .metric-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .up {
+      color: #059669;
+    }
+
+    .down {
+      color: #dc2626;
+    }
+
+    .flat {
+      color: #475569;
+    }
+
+    .note {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: #6b7280;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>광주은행 NSFR·LCR 간편 계산기</h1>
+      <p class="subtitle">2026년 3분기 경영공시 기준 · 고객 자금 유치 시 예상 비율 변동을 바로 계산합니다.</p>
+
+      <span class="label">1. 조달 유형</span>
+      <div class="btn-row-4">
+        <button type="button" class="seg-btn type-btn active" data-type="소매">소매</button>
+        <button type="button" class="seg-btn type-btn" data-type="공공법인">공공법인</button>
+        <button type="button" class="seg-btn type-btn" data-type="금융기관">금융기관</button>
+        <button type="button" class="seg-btn type-btn" data-type="퇴직연금">퇴직연금</button>
+      </div>
+
+      <span class="label">2. 예금 종류</span>
+      <div class="btn-row-2">
+        <button type="button" class="seg-btn dep-btn" data-dep="요구불">요구불</button>
+        <button type="button" class="seg-btn dep-btn active" data-dep="정기성">정기성</button>
+      </div>
+
+      <div class="field">
+        <label class="label" for="amount">3. 신규 조달 금액</label>
+        <div class="input-box">
+          <input type="number" id="amount" value="2000" min="0" step="100" />
+          <span class="unit">억 원</span>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-amt="400">400억</button>
+          <button type="button" class="preset-btn" data-amt="1000">1,000억</button>
+          <button type="button" class="preset-btn" data-amt="2000">2,000억</button>
+          <button type="button" class="preset-btn" data-amt="5000">5,000억</button>
+        </div>
+      </div>
+
+      <div class="field" id="daysField">
+        <label class="label" for="days">4. 만기 기간 (정기성 선택 시)</label>
+        <div class="input-box">
+          <input type="number" id="days" value="365" min="1" step="1" />
+          <span class="unit">일</span>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" data-days="30">1개월(30일)</button>
+          <button type="button" class="preset-btn" data-days="90">3개월(90일)</button>
+          <button type="button" class="preset-btn" data-days="180">6개월(180일)</button>
+          <button type="button" class="preset-btn" data-days="365">1년(365일)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="joinDate">5. 가입일 (LCR 월평 산출용)</label>
+        <div class="input-box">
+          <input type="date" id="joinDate" value="2026-12-16" style="font-size: 1rem;" />
+        </div>
+      </div>
+
+      <button type="button" class="run-btn" id="runBtn">시뮬레이션 실행</button>
+
+      <div class="result-box">
+        <div class="summary-line" id="summaryText">소매 · 정기성 · 2,000억 원 · 365일(1년)</div>
+
+        <div class="metric">
+          <div>
+            <div class="metric-name">NSFR 변동 (기존 104.65%)</div>
+            <div class="metric-detail" id="nsfrDetail">ASF 가중치 100% · ASF +2,000억</div>
+          </div>
+          <div class="metric-val up" id="nsfrDelta">+0.96%p</div>
+        </div>
+
+        <div class="metric">
+          <div>
+            <div class="metric-name">LCR 변동 (순증분 · 기존 127.13%*)</div>
+            <div class="metric-detail" id="lcrDetail">유출률 0% · 순유동성 증감: +2,000억</div>
+          </div>
+          <div class="metric-val up" id="lcrDelta">+6.37%p</div>
+        </div>
+
+        <div class="metric">
+          <div>
+            <div class="metric-name">LCR 월평 영향 (당월 기준)</div>
+            <div class="metric-detail" id="lcrAvgDetail">당월 보유 16일 / 31일 (51.6%)</div>
+          </div>
+          <div class="metric-val up" id="lcrAvgDelta">+3.29%p</div>
+        </div>
+      </div>
+
+      <div class="note">
+        ※ <strong>광주은행 2026년 3분기 경영공시 기준값</strong> 적용:<br />
+        • NSFR: ASF <strong>218,359억 원</strong> / RSF <strong>208,661억 원</strong> (공시 비율 <strong>104.65%</strong>)<br />
+        • LCR: 조정 후 HQLA <strong>39,923억 원</strong> / 조정 후 순현금유출액 <strong>31,404억 원</strong> (공시 평균 LCR <strong>128.04%</strong>, *단순비율 127.13%)<br />
+        • LCR 순증분 기준: 순유동성 증감(유치액 − 30일 유출액) ÷ 기존 순현금유출액(31,404억 원). 금융기관 요구불(유출률 100%)은 순유동성 증감 <strong>0억(0.00%p)</strong>으로 표시됩니다.<br />
+        • 퇴직연금: <strong>금융기관 40% + 공공법인 60%</strong> 비중을 적용하여 가중 평균 계산합니다. (요구불·30일 이내: ASF 30% / LCR 유출률 64%)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // 광주은행 2026년 3분기 경영공시 기준 (단위: 억원)
+      var BASE_RSF = 208661;        // 총 안정자금조달필요금액(RSF)
+      var BASE_ASF = 218359;        // 총 안정자금가용금액(ASF) -> 104.65%
+      var BASE_HQLA = 39923;        // 조정 후 고유동성자산 합계
+      var BASE_NET_OUTFLOW = 31404; // 조정 후 순현금유출액 합계 (공시 평균 LCR 128.04%)
+
+      var selectedType = "소매";
+      var selectedDep = "정기성";
+
+      var typeBtns = document.querySelectorAll(".type-btn");
+      var depBtns = document.querySelectorAll(".dep-btn");
+      var amountInput = document.getElementById("amount");
+      var daysInput = document.getElementById("days");
+      var daysField = document.getElementById("daysField");
+      var joinDateInput = document.getElementById("joinDate");
+
+      function formatNum(n) {
+        return Math.round(n).toLocaleString("ko-KR");
+      }
+
+      function updateDepUI() {
+        if (selectedDep === "요구불") {
+          daysField.classList.add("disabled");
+        } else {
+          daysField.classList.remove("disabled");
+        }
+      }
+
+      function calculate() {
+        var amount = parseFloat(amountInput.value);
+        var days = selectedDep === "요구불" ? 0 : parseInt(daysInput.value, 10);
+
+        if (isNaN(amount) || amount < 0) amount = 0;
+        if (isNaN(days) || days < 0) days = 0;
+
+        // NSFR ASF 가중치
+        var asfRate = 0;
+        if (selectedDep === "정기성" && days >= 365) {
+          asfRate = 1.0;
+        } else if (selectedType === "소매") {
+          asfRate = 0.95;
+        } else if (selectedType === "공공법인") {
+          asfRate = 0.5;
+        } else if (selectedType === "퇴직연금") {
+          // 퇴직연금: 금융기관 40% + 공공법인 60% 혼합
+          var finAsf = (selectedDep === "정기성" && days >= 180) ? 0.5 : 0.0;
+          var pubAsf = 0.5;
+          asfRate = finAsf * 0.4 + pubAsf * 0.6;
+        } else {
+          asfRate = (selectedDep === "정기성" && days >= 180) ? 0.5 : 0.0;
+        }
+
+        // LCR 30일 유출률
+        var runoffRate = 0;
+        if (selectedDep === "요구불" || days <= 30) {
+          if (selectedType === "금융기관") {
+            runoffRate = 1.0;
+          } else if (selectedType === "공공법인") {
+            runoffRate = 0.4;
+          } else if (selectedType === "퇴직연금") {
+            // 퇴직연금: 금융기관(100%) 40% + 공공법인(40%) 60% = 64%
+            runoffRate = 1.0 * 0.4 + 0.4 * 0.6;
+          } else {
+            runoffRate = 0.05;
+          }
+        } else {
+          runoffRate = 0.0;
+        }
+
+        var asfInc = amount * asfRate;
+        var outInc = amount * runoffRate;
+        var netLiqInc = amount - outInc; // 순유동성 증감 (HQLA 증가 - 30일 유출 증가)
+
+        var nsfrBefore = (BASE_ASF / BASE_RSF) * 100;
+        var nsfrAfter = ((BASE_ASF + asfInc) / BASE_RSF) * 100;
+        var nsfrDiff = nsfrAfter - nsfrBefore;
+
+        // LCR 순증분 기준(100% 대비): 순유동성 증감 / 기존 순현금유출액
+        // 예) 금융기관 요구불(유출률 100%): HQLA +amount, 유출 +amount -> 순유동성 증감 0억 -> 0.00%p
+        var lcrDiff = (netLiqInc / BASE_NET_OUTFLOW) * 100;
+
+        // LCR 월평 영향: 가입일 ~ 당월 말일 보유일수 / 당월 총일수
+        var joinVal = joinDateInput.value || "2026-12-16";
+        var parts = joinVal.split("-");
+        var year = parseInt(parts[0], 10);
+        var month = parseInt(parts[1], 10);
+        var day = parseInt(parts[2], 10);
+        var daysInMonth = new Date(year, month, 0).getDate();
+        var activeDays = Math.max(0, daysInMonth - day + 1);
+        if (selectedDep === "정기성" && days > 0 && days < activeDays) {
+          activeDays = days;
+        }
+        var monthWeight = daysInMonth > 0 ? activeDays / daysInMonth : 0;
+        var lcrAvgDiff = lcrDiff * monthWeight;
+
+        var daysLabel = selectedDep === "요구불"
+          ? "요구불(만기 없음)"
+          : (days === 365 ? "365일(1년)" : days + "일");
+
+        document.getElementById("summaryText").textContent =
+          selectedType + " · " + selectedDep + " · " + formatNum(amount) + "억 원 · " + daysLabel;
+
+        var nsfrEl = document.getElementById("nsfrDelta");
+        if (nsfrDiff > 0.004) {
+          nsfrEl.textContent = "+" + nsfrDiff.toFixed(2) + "%p";
+          nsfrEl.className = "metric-val up";
+        } else {
+          nsfrEl.textContent = "0.00%p";
+          nsfrEl.className = "metric-val flat";
+        }
+        document.getElementById("nsfrDetail").textContent =
+          "ASF 가중치 " + Math.round(asfRate * 100) + "% · ASF +" + formatNum(asfInc) + "억 원";
+
+        var lcrEl = document.getElementById("lcrDelta");
+        if (lcrDiff > 0.004) {
+          lcrEl.textContent = "+" + lcrDiff.toFixed(2) + "%p";
+          lcrEl.className = "metric-val up";
+        } else if (lcrDiff < -0.004) {
+          lcrEl.textContent = lcrDiff.toFixed(2) + "%p";
+          lcrEl.className = "metric-val down";
+        } else {
+          lcrEl.textContent = "0.00%p";
+          lcrEl.className = "metric-val flat";
+        }
+        document.getElementById("lcrDetail").textContent =
+          "유출률 " + Math.round(runoffRate * 100) + "% · 순유동성 증감: " + (netLiqInc > 0 ? "+" : "") + formatNum(netLiqInc) + "억";
+
+        var lcrAvgEl = document.getElementById("lcrAvgDelta");
+        if (lcrAvgDiff > 0.004) {
+          lcrAvgEl.textContent = "+" + lcrAvgDiff.toFixed(2) + "%p";
+          lcrAvgEl.className = "metric-val up";
+        } else if (lcrAvgDiff < -0.004) {
+          lcrAvgEl.textContent = lcrAvgDiff.toFixed(2) + "%p";
+          lcrAvgEl.className = "metric-val down";
+        } else {
+          lcrAvgEl.textContent = "0.00%p";
+          lcrAvgEl.className = "metric-val flat";
+        }
+        document.getElementById("lcrAvgDetail").textContent =
+          "가입일 " + joinVal + " · 당월 보유 " + activeDays + "일/" + daysInMonth + "일 (" + (monthWeight * 100).toFixed(1) + "%)";
+      }
+
+      for (var i = 0; i < typeBtns.length; i++) {
+        typeBtns[i].addEventListener("click", function () {
+          selectedType = this.getAttribute("data-type");
+          for (var j = 0; j < typeBtns.length; j++) {
+            typeBtns[j].classList.remove("active");
+          }
+          this.classList.add("active");
+          calculate();
+        });
+      }
+
+      for (var d = 0; d < depBtns.length; d++) {
+        depBtns[d].addEventListener("click", function () {
+          selectedDep = this.getAttribute("data-dep");
+          for (var j = 0; j < depBtns.length; j++) {
+            depBtns[j].classList.remove("active");
+          }
+          this.classList.add("active");
+          updateDepUI();
+          calculate();
+        });
+      }
+
+      var amtPresets = document.querySelectorAll("[data-amt]");
+      for (var k = 0; k < amtPresets.length; k++) {
+        amtPresets[k].addEventListener("click", function () {
+          amountInput.value = this.getAttribute("data-amt");
+          calculate();
+        });
+      }
+
+      var dayPresets = document.querySelectorAll("[data-days]");
+      for (var m = 0; m < dayPresets.length; m++) {
+        dayPresets[m].addEventListener("click", function () {
+          daysInput.value = this.getAttribute("data-days");
+          calculate();
+        });
+      }
+
+      document.getElementById("runBtn").addEventListener("click", calculate);
+      amountInput.addEventListener("input", calculate);
+      daysInput.addEventListener("input", calculate);
+      joinDateInput.addEventListener("change", calculate);
+      joinDateInput.addEventListener("input", calculate);
+
+      updateDepUI();
+      calculate();
+    })();
+  </script>
+</body>
+</html>
